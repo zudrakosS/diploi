@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "IAM — Учёт пользователей"
+version = "1.0.0"
+id = "artifacts/iam-web"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18633
+
+[services.development]
+run = "pnpm --filter @workspace/iam-web run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/iam-web", "run", "build" ]
+publicDir = "artifacts/iam-web/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18633"
+BASE_PATH = "/"
