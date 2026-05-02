@@ -44,7 +44,7 @@
         {% endif %}
 
         <form method="post" action="/register/" class="space-y-4">
-          {% csrf_token %}
+          
           <div>
             <label class="block text-sm font-medium text-slate-700 mb-1.5">Полное имя</label>
             <input type="text" name="full_name" class="form-input" placeholder="Иван Иванов" value="{{ form.full_name.value|default:'' }}" required />
