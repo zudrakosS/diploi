@@ -171,5 +171,78 @@
 </div>
 {% endblock %}
 
+<script>
+(function() {
+  // Session token management for Replit proxy compatibility
+  var SID_KEY = 'iam_sid';
+
+  // On load: pick up _sid from URL, save to localStorage, clean URL
+  var params = new URLSearchParams(window.location.search);
+  var sidFromUrl = params.get('_sid');
+  if (sidFromUrl) {
+    localStorage.setItem(SID_KEY, sidFromUrl);
+    params.delete('_sid');
+    var newSearch = params.toString();
+    var newUrl = window.location.pathname + (newSearch ? '?' + newSearch : '') + window.location.hash;
+    history.replaceState(null, '', newUrl);
+  }
+
+  var sid = localStorage.getItem(SID_KEY);
+  if (!sid) return;
+
+  // Add _sid to all internal links
+  function addSidToUrl(url) {
+    if (!url || url.startsWith('#') || url.startsWith('javascript') || url.startsWith('mailto')) return url;
+    if (url.startsWith('http') && !url.includes(window.location.host)) return url;
+    try {
+      var u = new URL(url, window.location.origin);
+      u.searchParams.set('_sid', sid);
+      return u.pathname + '?' + u.searchParams.toString() + u.hash;
+    } catch(e) { return url; }
+  }
+
+  function patchLinks() {
+    document.querySelectorAll('a[href]').forEach(function(a) {
+      var href = a.getAttribute('href');
+      if (href && !href.includes('_sid=')) {
+        a.setAttribute('href', addSidToUrl(href));
+      }
+    });
+    document.querySelectorAll('form[action]').forEach(function(f) {
+      var action = f.getAttribute('action');
+      if (action && !action.includes('_sid=')) {
+        f.setAttribute('action', addSidToUrl(action));
+      }
+    });
+    // Also patch forms without action (they submit to current URL)
+    document.querySelectorAll('form:not([action])').forEach(function(f) {
+      var inp = f.querySelector('input[name="_sid"]');
+      if (!inp) {
+        inp = document.createElement('input');
+        inp.type = 'hidden';
+        inp.name = '_sid';
+        f.appendChild(inp);
+      }
+      inp.value = sid;
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', patchLinks);
+  } else {
+    patchLinks();
+  }
+
+  // Also handle dynamically-added content
+  var observer = new MutationObserver(function(mutations) {
+    var changed = false;
+    mutations.forEach(function(m) {
+      if (m.addedNodes.length) changed = true;
+    });
+    if (changed) patchLinks();
+  });
+  observer.observe(document.body, {childList: true, subtree: true});
+})();
+</script>
 </body>
 </html>

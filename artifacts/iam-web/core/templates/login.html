@@ -73,5 +73,32 @@
     </div>
     <p class="text-center text-xs text-slate-400 mt-4">ООО Веб-2А · Ростов-на-Дону · 2026</p>
   </div>
+<script>
+(function() {
+  var SID_KEY = 'iam_sid';
+  var params = new URLSearchParams(window.location.search);
+  var sidFromUrl = params.get('_sid');
+  if (sidFromUrl) {
+    localStorage.setItem(SID_KEY, sidFromUrl);
+    params.delete('_sid');
+    var newUrl = window.location.pathname + (params.toString() ? '?' + params.toString() : '');
+    history.replaceState(null, '', newUrl);
+  }
+  var sid = localStorage.getItem(SID_KEY);
+  if (sid) {
+    document.querySelectorAll('form').forEach(function(f) {
+      var inp = f.querySelector('input[name="_sid"]');
+      if (!inp) { inp = document.createElement('input'); inp.type='hidden'; inp.name='_sid'; f.appendChild(inp); }
+      inp.value = sid;
+    });
+    document.querySelectorAll('a[href]').forEach(function(a) {
+      var h = a.getAttribute('href');
+      if (h && !h.includes('_sid=') && !h.startsWith('http')) {
+        try { var u = new URL(h, location.origin); u.searchParams.set('_sid', sid); a.setAttribute('href', u.pathname+'?'+u.searchParams.toString()); } catch(e){}
+      }
+    });
+  }
+})();
+</script>
 </body>
 </html>

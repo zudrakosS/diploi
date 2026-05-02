@@ -24,11 +24,13 @@ def login_view(request):
             user = User.objects.get(email=email)
             if user.check_password(password):
                 request.session["user_id"] = user.id
+                request.session.save()
                 user.last_login = timezone.now()
                 user.status = "online"
                 user.save(update_fields=["last_login", "status"])
                 log_action(user, "Вход в систему", request)
-                return redirect("/")
+                sid = request.session.session_key
+                return redirect(f"/?_sid={sid}")
             else:
                 error = "Неверный email или пароль"
         except User.DoesNotExist:
@@ -59,11 +61,13 @@ def register_view(request):
         user.set_password(form.cleaned_data["password"])
         user.save()
         request.session["user_id"] = user.id
+        request.session.save()
         user.last_login = timezone.now()
         user.status = "online"
         user.save(update_fields=["last_login", "status"])
         log_action(user, "Регистрация в системе", request)
-        return redirect("/")
+        sid = request.session.session_key
+        return redirect(f"/?_sid={sid}")
     elif request.method == "POST":
         errors = []
         for field_errors in form.errors.values():
