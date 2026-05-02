@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% block title %}Сотрудники — ООО Веб-2А{% endblock %}
+{% block nav_employees %}active{% endblock %}
+{% block nav_employees_m %}active{% endblock %}
+
+{% block content %}
+<div>
+  <h1 class="text-2xl font-bold text-slate-900">Сотрудники</h1>
+  <p class="text-slate-500 text-sm mt-0.5">Управление пользователями системы</p>
+</div>
+
+{% if success_msg %}
+<div class="flex items-center gap-2 rounded-lg bg-green-50 border border-green-200 px-4 py-3 text-sm text-green-700">
+  <svg class="h-4 w-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+  </svg>
+  {{ success_msg }}
+</div>
+{% endif %}
+{% if error_msg %}
+<div class="flex items-center gap-2 rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
+  <svg class="h-4 w-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+  </svg>
+  {{ error_msg }}
+</div>
+{% endif %}
+
+<!-- Filters -->
+<form method="get" action="/employees/" class="card p-4">
+  <div class="flex flex-col md:flex-row gap-3">
+    <div class="relative flex-1">
+      <svg class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+      </svg>
+      <input type="text" name="search" value="{{ search }}" placeholder="Поиск по имени или email..."
+        class="w-full pl-9 pr-4 py-2 rounded-lg border border-slate-200 bg-white text-sm placeholder-slate-400 focus:outline-none focus:border-slate-400 focus:ring-1 focus:ring-slate-400/20 transition" />
+    </div>
+    <select name="role" class="py-2 pl-3 pr-8 rounded-lg border border-slate-200 bg-white text-sm focus:outline-none focus:border-slate-400 appearance-none cursor-pointer">
+      <option value="">Все роли</option>
+      <option value="admin" {% if role_filter == 'admin' %}selected{% endif %}>Администратор</option>
+      <option value="manager" {% if role_filter == 'manager' %}selected{% endif %}>Менеджер</option>
+      <option value="employee" {% if role_filter == 'employee' %}selected{% endif %}>Сотрудник</option>
+    </select>
+    <select name="status" class="py-2 pl-3 pr-8 rounded-lg border border-slate-200 bg-white text-sm focus:outline-none focus:border-slate-400 appearance-none cursor-pointer">
+      <option value="">Все статусы</option>
+      <option value="online" {% if status_filter == 'online' %}selected{% endif %}>Онлайн</option>
+      <option value="offline" {% if status_filter == 'offline' %}selected{% endif %}>Офлайн</option>
+    </select>
+    <select name="dept" class="py-2 pl-3 pr-8 rounded-lg border border-slate-200 bg-white text-sm focus:outline-none focus:border-slate-400 appearance-none cursor-pointer">
+      <option value="">Все отделы</option>
+      {% for dept in departments %}
+      <option value="{{ dept.id }}" {% if dept_filter == dept.id|stringformat:"s" %}selected{% endif %}>{{ dept.name }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="py-2 px-4 rounded-lg bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 transition">
+      Найти
+    </button>
+  </div>
+</form>
+
+<!-- Employee cards -->
+{% if users %}
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+  {% for user in users %}
+  <div class="card p-5">
+    <div class="flex items-start gap-3 mb-4">
+      <!-- Avatar -->
+      <div class="h-10 w-10 rounded-full bg-slate-900 text-white flex items-center justify-center text-sm font-bold flex-shrink-0">
+        {{ user.initials }}
+      </div>
+      <div class="flex-1 min-w-0">
+        <p class="font-semibold text-slate-900 truncate">{{ user.full_name }}</p>
+        <p class="text-xs text-slate-500 truncate">{{ user.email }}</p>
+      </div>
+      <!-- Status dot -->
+      <div class="flex-shrink-0 mt-1">
+        {% if user.status == 'online' %}
+        <div class="h-2.5 w-2.5 rounded-full bg-green-500" title="Онлайн"></div>
+        {% else %}
+        <div class="h-2.5 w-2.5 rounded-full bg-slate-300" title="Офлайн"></div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Role badge -->
+    <div class="mb-2">
+      {% if user.role == 'admin' %}<span class="badge-admin">Администратор</span>
+      {% elif user.role == 'manager' %}<span class="badge-manager">Менеджер</span>
+      {% else %}<span class="badge-employee">Сотрудник</span>{% endif %}
+    </div>
+
+    <!-- Department -->
+    <p class="text-xs text-slate-400 mb-3">
+      {% if user.department %}{{ user.department.name }}{% else %}Без отдела{% endif %}
+    </p>
+
+    <!-- Dates -->
+    <div class="space-y-1 text-xs text-slate-400 border-t border-slate-100 pt-3 mb-3">
+      <div class="flex items-center gap-1.5">
+        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/>
+        </svg>
+        Вход: {% if user.last_login %}{{ user.last_login|date:"d.m.Y H:i" }}{% else %}—{% endif %}
+      </div>
+      <div class="flex items-center gap-1.5">
+        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        Действие: {% if user.last_action_at %}{{ user.last_action_at|date:"d.m.Y H:i" }}{% else %}—{% endif %}
+      </div>
+    </div>
+
+    <!-- Admin actions -->
+    {% if iam_user.is_admin %}
+    <div class="flex flex-wrap gap-2 border-t border-slate-100 pt-3">
+
+      <!-- Edit role form -->
+      <details class="flex-1">
+        <summary class="text-xs text-slate-500 hover:text-slate-800 cursor-pointer select-none list-none flex items-center gap-1">
+          <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+          </svg>
+          Изменить роль
+        </summary>
+        <form method="post" action="/employees/{{ user.id }}/update/" class="mt-2 flex gap-1">
+          {% csrf_token %}
+          <select name="role" class="flex-1 py-1 pl-2 pr-6 text-xs rounded-md border border-slate-200 bg-white focus:outline-none appearance-none">
+            <option value="admin" {% if user.role == 'admin' %}selected{% endif %}>Администратор</option>
+            <option value="manager" {% if user.role == 'manager' %}selected{% endif %}>Менеджер</option>
+            <option value="employee" {% if user.role == 'employee' %}selected{% endif %}>Сотрудник</option>
+          </select>
+          <button type="submit" class="px-2 py-1 rounded-md bg-slate-900 text-white text-xs hover:bg-slate-800 transition">ОК</button>
+        </form>
+      </details>
+
+      <!-- Edit dept form -->
+      <details class="flex-1">
+        <summary class="text-xs text-slate-500 hover:text-slate-800 cursor-pointer select-none list-none flex items-center gap-1">
+          <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+          </svg>
+          Отдел
+        </summary>
+        <form method="post" action="/employees/{{ user.id }}/update/" class="mt-2 flex gap-1">
+          {% csrf_token %}
+          <select name="department_id" class="flex-1 py-1 pl-2 pr-6 text-xs rounded-md border border-slate-200 bg-white focus:outline-none appearance-none">
+            <option value="">Без отдела</option>
+            {% for dept in departments %}
+            <option value="{{ dept.id }}" {% if user.department_id == dept.id %}selected{% endif %}>{{ dept.name }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit" class="px-2 py-1 rounded-md bg-slate-900 text-white text-xs hover:bg-slate-800 transition">ОК</button>
+        </form>
+      </details>
+
+      <!-- Delete -->
+      {% if user.id != iam_user.id %}
+      <form method="post" action="/employees/{{ user.id }}/delete/" onsubmit="return confirm('Удалить сотрудника «{{ user.full_name }}»?')">
+        {% csrf_token %}
+        <button type="submit" class="p-1.5 rounded-md text-red-500 hover:bg-red-50 hover:text-red-700 transition">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+          </svg>
+        </button>
+      </form>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card py-16 text-center text-slate-400">
+  <svg class="h-10 w-10 mx-auto mb-3 text-slate-300" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+  </svg>
+  Сотрудники не найдены
+</div>
+{% endif %}
+{% endblock %}

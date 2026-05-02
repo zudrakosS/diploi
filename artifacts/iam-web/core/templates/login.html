@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Вход — ООО Веб-2А</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .form-input {
+      width: 100%;
+      border-radius: 0.5rem;
+      border: 1px solid #e2e8f0;
+      background: white;
+      padding: 0.5rem 0.75rem;
+      font-size: 0.875rem;
+      color: #1e293b;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .form-input:focus {
+      border-color: #1e3a5f;
+      box-shadow: 0 0 0 3px rgba(30,58,95,0.12);
+    }
+    .form-input::placeholder { color: #94a3b8; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-100 flex items-center justify-center p-4">
+  <div class="w-full max-w-md">
+    <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
+      <!-- Header -->
+      <div class="bg-gradient-to-br from-slate-900 to-slate-700 px-8 py-8 text-center text-white">
+        <div class="inline-flex p-3 bg-white/10 rounded-xl mb-4">
+          <svg class="h-8 w-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+          </svg>
+        </div>
+        <h1 class="text-xl font-bold">ООО Веб-2А</h1>
+        <p class="text-slate-300 text-sm mt-1">Система управления доступом</p>
+      </div>
+
+      <!-- Form -->
+      <div class="px-8 py-8">
+        {% if error %}
+        <div class="mb-5 flex items-center gap-2 rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
+          <svg class="h-4 w-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          {{ error }}
+        </div>
+        {% endif %}
+
+        <form method="post" action="/login/" class="space-y-5">
+          {% csrf_token %}
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1.5">Email</label>
+            <input type="email" name="email" class="form-input" placeholder="admin@web2a.ru" value="{{ form.email.value|default:'' }}" required />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1.5">Пароль</label>
+            <input type="password" name="password" class="form-input" placeholder="••••••••" required />
+          </div>
+          <button type="submit"
+            class="w-full py-2.5 rounded-lg bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition focus:outline-none focus:ring-2 focus:ring-slate-700/30">
+            Войти
+          </button>
+        </form>
+
+        <p class="mt-6 text-center text-sm text-slate-500">
+          Нет аккаунта?
+          <a href="/register/" class="font-medium text-slate-900 hover:underline">Зарегистрироваться</a>
+        </p>
+      </div>
+    </div>
+    <p class="text-center text-xs text-slate-400 mt-4">ООО Веб-2А · Ростов-на-Дону · 2026</p>
+  </div>
+</body>
+</html>

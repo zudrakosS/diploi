@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Журнал действий — ООО Веб-2А{% endblock %}
+{% block nav_logs %}active{% endblock %}
+{% block nav_logs_m %}active{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-between flex-wrap gap-3">
+  <div>
+    <h1 class="text-2xl font-bold text-slate-900">Журнал действий</h1>
+    <p class="text-slate-500 text-sm mt-0.5">Хронология всех действий в системе</p>
+  </div>
+  <span class="bg-slate-100 text-slate-600 text-xs font-medium px-3 py-1.5 rounded-full">
+    Всего записей: {{ total }}
+  </span>
+</div>
+
+<!-- Search -->
+<form method="get" action="/logs/">
+  <div class="relative">
+    <svg class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+    </svg>
+    <input type="text" name="search" value="{{ search }}" placeholder="Поиск по имени или действию..."
+      class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm placeholder-slate-400 focus:outline-none focus:border-slate-400 transition" />
+  </div>
+</form>
+
+<!-- Logs table -->
+<div class="card overflow-hidden">
+  <div class="px-5 py-3 border-b border-slate-100 text-xs text-slate-500">
+    Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}
+  </div>
+
+  {% if page_obj.object_list %}
+  <div class="divide-y divide-slate-50">
+    {% for log in page_obj %}
+    <div class="flex items-start gap-3 px-5 py-3.5 hover:bg-slate-50 transition-colors">
+      <div class="p-1.5 bg-slate-100 rounded-full mt-0.5 flex-shrink-0">
+        <svg class="h-3.5 w-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+        </svg>
+      </div>
+      <div class="flex-1 min-w-0">
+        <p class="text-sm">
+          <span class="font-medium text-slate-800">{{ log.user.full_name }}</span>
+          <span class="text-slate-400 mx-1">—</span>
+          <span class="text-slate-600">{{ log.action }}</span>
+        </p>
+        {% if log.details %}
+        <p class="text-xs text-slate-400 mt-0.5">{{ log.details }}</p>
+        {% endif %}
+        <p class="text-xs text-slate-400 mt-0.5">{{ log.created_at|date:"d.m.Y H:i:s" }}</p>
+      </div>
+      {% if log.ip %}
+      <div class="flex items-center gap-1 text-xs text-slate-400 flex-shrink-0 bg-slate-100 px-2 py-0.5 rounded-full">
+        <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+        </svg>
+        {{ log.ip }}
+      </div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="py-16 text-center text-slate-400 text-sm">
+    <svg class="h-10 w-10 mx-auto mb-3 text-slate-300" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+    </svg>
+    Нет записей
+  </div>
+  {% endif %}
+</div>
+
+<!-- Pagination -->
+{% if page_obj.paginator.num_pages > 1 %}
+<div class="flex items-center justify-between">
+  <div>
+    {% if page_obj.has_previous %}
+    <a href="?page={{ page_obj.previous_page_number }}&search={{ search }}"
+      class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-200 bg-white text-sm text-slate-700 hover:bg-slate-50 transition">
+      <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+      </svg>
+      Назад
+    </a>
+    {% endif %}
+  </div>
+  <span class="text-sm text-slate-500">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+  <div>
+    {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}&search={{ search }}"
+      class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-200 bg-white text-sm text-slate-700 hover:bg-slate-50 transition">
+      Вперёд
+      <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+      </svg>
+    </a>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}
