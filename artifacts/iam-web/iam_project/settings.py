@@ -69,6 +69,14 @@ else:
 SESSION_ENGINE = 'django.contrib.sessions.backends.db'
 SESSION_COOKIE_AGE = 86400 * 7
 SESSION_COOKIE_NAME = 'iam_session'
+SESSION_COOKIE_SAMESITE = 'None'
+SESSION_COOKIE_SECURE = True
+
+CSRF_COOKIE_SAMESITE = 'None'
+CSRF_COOKIE_SECURE = True
+
+USE_X_FORWARDED_HOST = True
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 LANGUAGE_CODE = 'ru-RU'
 TIME_ZONE = 'Europe/Moscow'
@@ -84,9 +92,17 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 LOGIN_URL = '/login/'
 LOGIN_REDIRECT_URL = '/'
 
+_replit_domains = os.environ.get('REPLIT_DOMAINS', '')
 CSRF_TRUSTED_ORIGINS = [
     'https://*.replit.dev',
+    'https://*.sisko.replit.dev',
     'https://*.replit.app',
     'https://*.repl.co',
     'http://localhost',
+    'http://127.0.0.1',
 ]
+if _replit_domains:
+    for _d in _replit_domains.split(','):
+        _d = _d.strip()
+        if _d:
+            CSRF_TRUSTED_ORIGINS.append(f'https://{_d}')

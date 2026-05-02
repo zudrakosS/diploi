@@ -15,17 +15,7 @@ paths = [ "/" ]
 localPort = 18633
 
 [services.development]
-run = "pnpm --filter @workspace/iam-web run dev"
-
-[services.production]
-build = [ "pnpm", "--filter", "@workspace/iam-web", "run", "build" ]
-publicDir = "artifacts/iam-web/dist/public"
-serve = "static"
-
-[[services.production.rewrites]]
-from = "/*"
-to = "/index.html"
+run = "cd /home/runner/workspace/artifacts/iam-web && python manage.py runserver 0.0.0.0:18633"
 
 [services.env]
 PORT = "18633"
-BASE_PATH = "/"
